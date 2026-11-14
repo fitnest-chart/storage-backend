@@ -3,7 +3,7 @@ image:
     - name: ghcr-secret
   pullPolicy: Always
   repository: ghcr.io/fitnest-code/storage-backend
-  tag: production-8c4e29b
+  tag: production-9d59829
 networkPolicy:
   allowedServices:
     - user-backend
