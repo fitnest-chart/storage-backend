@@ -37,6 +37,7 @@ spec:
           env:
             - name: NODE_TLS_REJECT_UNAUTHORIZED
               value: "0"
+            {{- if not .Values.keyVault.enabled }}
             - name: VAULT_ADDR
               value: "http://vault-dev.fitnest-development.svc.cluster.local:8200"
             - name: VAULT_ROLE_ID
@@ -53,8 +54,15 @@ spec:
               value: "{{ .Values.vaultEnv | default "production" }}"
             - name: VAULT_SECRETS_PATH
               value: "secrets/data/storage-backend/{{ .Values.vaultEnv | default "production" }}"
+            {{- end }}
             - name: ENTRY_POINT
               value: "./server.grpc.js"
+          {{- if .Values.keyVault.enabled }}
+          volumeMounts:
+            - name: secrets
+              mountPath: /mnt/secrets
+              readOnly: true
+          {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
 
@@ -82,3 +90,12 @@ spec:
             periodSeconds: 20
             timeoutSeconds: 3
             failureThreshold: 3
+      {{- if .Values.keyVault.enabled }}
+      volumes:
+        - name: secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "app.fullname" . }}
+      {{- end }}
