@@ -26,9 +26,7 @@ resources:
   limits:
     cpu: 1000m
     memory: 1Gi
-podAnnotations:
-  instrumentation.opentelemetry.io/inject-java: "false"
-  instrumentation.opentelemetry.io/inject-nodejs: "fitnest-instrumentation"
+podAnnotations: {}
 keyVault:
   enabled: true
   name: kv-fitnest-dev
